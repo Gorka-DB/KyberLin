@@ -131,10 +131,18 @@ Future<void> loadCerts() async {
 String? launcherVersion;
 
 void main() async {
-  if (Platform.isWindows &&! kDebugMode) {
+  // Check for native library on release builds
+  if (!kDebugMode) {
     final exeDir = dirname(Platform.resolvedExecutable);
-    final rustLib = File(join(exeDir, 'rust_lib.dll'));
-    if (!rustLib.existsSync()) {
+    String rustLibPath;
+    if (Platform.isWindows) {
+      rustLibPath = join(exeDir, 'rust_lib.dll');
+    } else if (Platform.isLinux) {
+      rustLibPath = join(exeDir, 'lib', 'librust_lib.so');
+    } else {
+      rustLibPath = ''; // macOS handled differently
+    }
+    if (rustLibPath.isNotEmpty && !File(rustLibPath).existsSync()) {
       showRustLibMissingDialog();
       exit(0);
     }
@@ -165,7 +173,9 @@ void main() async {
       Logger('bootstrap').info('Loading Certificates');
       await loadCerts();
       await initSentry(info.version);
-      if (defaultTargetPlatform == TargetPlatform.windows) {
+      // WebView2 environment setup (Windows only)
+      // On Linux, flutter_inappwebview uses WebKitGTK automatically
+      if (Platform.isWindows) {
         final availableVersion = await WebViewEnvironment.getAvailableVersion();
         if (availableVersion == null) {
           showWebViewDialog();
@@ -174,7 +184,7 @@ void main() async {
 
         webViewEnvironment = await WebViewEnvironment.create(
           settings: WebViewEnvironmentSettings(
-            userDataFolder: '$applicationDocumentsDirectory\\webview',
+            userDataFolder: '$applicationDocumentsDirectory${Platform.pathSeparator}webview',
           ),
         );
       }

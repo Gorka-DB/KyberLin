@@ -1,0 +1,51 @@
+Running `HOME=/home/gorka PATH=/home/gorka/flutter/bin:/home/gorka/.pub-cache/bin:/home/gorka/.opencode/bin:/home/gorka/.opencode/bin:/home/gorka/.opencode/bin:/home/gorka/.cargo/bin:/home/gorka/.local/bin:/home/gorka/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/rocm-7.1.1/bin:/home/gorka/.lmstudio/bin:/home/gorka/.local/share/JetBrains/Toolbox/scripts:/home/gorka/.lmstudio/bin:/opt/rocm-7.1.1/bin:/home/gorka/.lmstudio/bin:/home/gorka/.local/share/JetBrains/Toolbox/scripts:/home/gorka/.lmstudio/bin:/opt/rocm-7.1.1/bin:/home/gorka/.lmstudio/bin:/home/gorka/flutter/bin /home/gorka/flutter/bin/cache/dart-sdk/bin/dart --packages=/home/gorka/Documents/Kyber/.dart_tool/package_config.json /home/gorka/Documents/Kyber/.dart_tool/hooks_runner/kyber_launcher/1a2c39ab91/hook.dill --config=/home/gorka/Documents/Kyber/.dart_tool/hooks_runner/kyber_launcher/1a2c39ab91/input.json`.
+[INFO] RustBuilder: Starting build of Rust code assets
+
+[CONFIG] RustBuilder: {
+  "assets": {},
+  "config": {
+    "build_asset_types": [
+      "code_assets/code"
+    ],
+    "extensions": {
+      "code_assets": {
+        "c_compiler": {
+          "ar": "/usr/bin/ar",
+          "cc": "/usr/bin/clang",
+          "ld": "/usr/bin/ld"
+        },
+        "link_mode_preference": "dynamic",
+        "target_architecture": "x64",
+        "target_os": "linux"
+      }
+    },
+    "linking_enabled": true
+  },
+  "out_dir_shared": "/home/gorka/Documents/Kyber/.dart_tool/hooks_runner/shared/kyber_launcher/build/",
+  "out_file": "/home/gorka/Documents/Kyber/.dart_tool/hooks_runner/kyber_launcher/1a2c39ab91/output.json",
+  "package_name": "kyber_launcher",
+  "package_root": "/home/gorka/Documents/Kyber/Launcher/",
+  "user_defines": {}
+}
+
+[CONFIG] RustBuilder: {HOME: /home/gorka, PATH: /home/gorka/flutter/bin:/home/gorka/.pub-cache/bin:/home/gorka/.opencode/bin:/home/gorka/.opencode/bin:/home/gorka/.opencode/bin:/home/gorka/.cargo/bin:/home/gorka/.local/bin:/home/gorka/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/rocm-7.1.1/bin:/home/gorka/.lmstudio/bin:/home/gorka/.local/share/JetBrains/Toolbox/scripts:/home/gorka/.lmstudio/bin:/opt/rocm-7.1.1/bin:/home/gorka/.lmstudio/bin:/home/gorka/.local/share/JetBrains/Toolbox/scripts:/home/gorka/.lmstudio/bin:/opt/rocm-7.1.1/bin:/home/gorka/.lmstudio/bin:/home/gorka/flutter/bin}
+
+[INFO] RustBuilder: Gathering all data required for the build
+
+[INFO] RustBuilder: Parsing Cargo.toml
+
+ml
+
+[INFO] RustBuilder: Looking for rust-toolchain.toml
+[INFO] RustBuilder: Parsing rust-toolchain.toml
+
+[INFO] RustBuilder: Ensuring nightly-2025-01-01 is installed
+
+[INFO] RustBuilder: Invoking "rustup [show, active-toolchain]" in directory /home/gorka/Documents/Kyber/Launcher/rust with environment: {}
+
+[CONFIG] RustBuilder: nightly-2025-01-01-x86_64-unknown-linux-gnu (overridden by '/home/gorka/Documents/Kyber/Launcher/rust/rust-toolchain.toml')
+
+[INFO] RustBuilder: Running cargo build
+
+[INFO] RustBuilder: Invoking "rustup [run, nightly-2025-01-01, cargo, build, --release, --manifest-path, /home/gorka/Documents/Kyber/Launcher/rust/Cargo.toml, --package, rust_lib, --target, x86_64-unknown-linux-gnu, --target-dir, /home/gorka/Documents/Kyber/.dart_tool/hooks_runner/shared/kyber_launcher/build/1a2c39ab91/target]" with environment: {}
+

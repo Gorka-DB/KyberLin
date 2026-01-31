@@ -1,0 +1,26 @@
+{
+  "assets": {},
+  "config": {
+    "build_asset_types": [
+      "code_assets/code"
+    ],
+    "extensions": {
+      "code_assets": {
+        "c_compiler": {
+          "ar": "/usr/bin/ar",
+          "cc": "/usr/bin/clang",
+          "ld": "/usr/bin/ld"
+        },
+        "link_mode_preference": "dynamic",
+        "target_architecture": "x64",
+        "target_os": "linux"
+      }
+    },
+    "linking_enabled": true
+  },
+  "out_dir_shared": "/home/gorka/Documents/Kyber/.dart_tool/hooks_runner/shared/kyber_launcher/build/",
+  "out_file": "/home/gorka/Documents/Kyber/.dart_tool/hooks_runner/kyber_launcher/1a2c39ab91/output.json",
+  "package_name": "kyber_launcher",
+  "package_root": "/home/gorka/Documents/Kyber/Launcher/",
+  "user_defines": {}
+}

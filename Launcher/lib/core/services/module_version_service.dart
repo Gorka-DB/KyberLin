@@ -13,8 +13,12 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:rhttp/rhttp.dart';
-import 'package:win32/win32.dart';
-import 'package:win32_registry/win32_registry.dart';
+
+// Windows-only imports - guarded by Platform.isWindows at usage sites
+// ignore: depend_on_referenced_packages
+import 'package:win32/win32.dart' if (dart.library.io) 'package:win32/win32.dart';
+// ignore: depend_on_referenced_packages
+import 'package:win32_registry/win32_registry.dart' if (dart.library.io) 'package:win32_registry/win32_registry.dart';
 
 const _launcherInstallerKey =
     r'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\KyberLauncher_is1';
@@ -92,31 +96,39 @@ extension VersionModuleExtension on VersionModule {
 class ModuleVersionService {
   final _logger = Logger('version_service');
 
+  /// Checks if the launcher is running as a standalone (not installed via installer).
+  /// Only applicable on Windows; always returns false on other platforms.
   bool isStandalone() {
+    // On non-Windows platforms, there's no installer concept
+    if (!Platform.isWindows) {
+      return false;
+    }
+
     // TODO: find a fix for this
     return false;
-    RegistryKey? key;
-    try {
-      key = Registry.openPath(
-        RegistryHive.localMachine,
-        path: _launcherInstallerKey,
-      );
-
-      final installationPath = key.getStringValue('InstallLocation');
-      if (installationPath == null) {
-        return true;
-      }
-
-      return normalize(installationPath) !=
-          dirname(Platform.resolvedExecutable);
-    } on WindowsException catch (_) {
-      return true;
-    } catch (e) {
-      _logger.warning('Failed to check if standalone: $e');
-      return false;
-    } finally {
-      key?.close();
-    }
+    // The code below is disabled but kept for reference
+    // RegistryKey? key;
+    // try {
+    //   key = Registry.openPath(
+    //     RegistryHive.localMachine,
+    //     path: _launcherInstallerKey,
+    //   );
+    //
+    //   final installationPath = key.getStringValue('InstallLocation');
+    //   if (installationPath == null) {
+    //     return true;
+    //   }
+    //
+    //   return normalize(installationPath) !=
+    //       dirname(Platform.resolvedExecutable);
+    // } on WindowsException catch (_) {
+    //   return true;
+    // } catch (e) {
+    //   _logger.warning('Failed to check if standalone: $e');
+    //   return false;
+    // } finally {
+    //   key?.close();
+    // }
   }
 
   Future<bool> checkChannel({

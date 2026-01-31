@@ -1,51 +1,102 @@
 import 'dart:ffi';
+import 'dart:io';
 
 import 'package:ffi/ffi.dart';
-import 'package:win32/win32.dart';
 
-base class _TOKEN_ELEVATION extends Struct {
-  @Uint32()
-  external int TokenIsElevated;
-}
-
+/// Cross-platform helper for checking process privileges.
 class ProcessHelper {
   ProcessHelper._();
 
-  static const TokenElevation = 20;
-
+  /// Returns true if the current process is running with elevated privileges
+  /// (Administrator on Windows, root on Linux/macOS).
   static bool isRunningAsAdmin() {
-    final tokenHandle = calloc<HANDLE>();
-    final elevation = calloc<_TOKEN_ELEVATION>();
-    final returnLength = calloc<DWORD>();
+    if (Platform.isWindows) {
+      return _isWindowsAdmin();
+    } else if (Platform.isLinux || Platform.isMacOS) {
+      return _isPosixRoot();
+    }
+    return false;
+  }
+
+  // ===========================================================================
+  // Windows Implementation
+  // ===========================================================================
+
+  static const _tokenElevation = 20;
+
+  static bool _isWindowsAdmin() {
+    final kernel32 = DynamicLibrary.open('kernel32.dll');
+    final advapi32 = DynamicLibrary.open('advapi32.dll');
+
+    // GetCurrentProcess
+    final getCurrentProcess = kernel32.lookupFunction<
+        IntPtr Function(),
+        int Function()>('GetCurrentProcess');
+
+    // OpenProcessToken
+    final openProcessToken = advapi32.lookupFunction<
+        Int32 Function(IntPtr, Uint32, Pointer<IntPtr>),
+        int Function(int, int, Pointer<IntPtr>)>('OpenProcessToken');
+
+    // GetTokenInformation
+    final getTokenInformation = advapi32.lookupFunction<
+        Int32 Function(IntPtr, Int32, Pointer<Void>, Uint32, Pointer<Uint32>),
+        int Function(int, int, Pointer<Void>, int, Pointer<Uint32>)>(
+      'GetTokenInformation',
+    );
+
+    // CloseHandle
+    final closeHandle = kernel32.lookupFunction<
+        Int32 Function(IntPtr),
+        int Function(int)>('CloseHandle');
+
+    const tokenQuery = 0x0008;
+
+    final tokenHandle = calloc<IntPtr>();
+    final elevation = calloc<Uint32>();
+    final returnLength = calloc<Uint32>();
 
     try {
-      if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, tokenHandle) ==
-          0) {
-        throw Exception(
-          'Failed to open process token. Error: ${GetLastError()}',
-        );
+      if (openProcessToken(getCurrentProcess(), tokenQuery, tokenHandle) == 0) {
+        return false;
       }
 
-      if (GetTokenInformation(
+      if (getTokenInformation(
             tokenHandle.value,
-            TokenElevation,
-            elevation,
-            sizeOf<_TOKEN_ELEVATION>(),
+            _tokenElevation,
+            elevation.cast(),
+            sizeOf<Uint32>(),
             returnLength,
-          ) ==
-          0) {
-        throw Exception(
-          'Failed to get token information. Error: ${GetLastError()}',
-        );
+          ) == 0) {
+        return false;
       }
 
-      return elevation.ref.TokenIsElevated != 0;
+      return elevation.value != 0;
     } finally {
-      CloseHandle(tokenHandle.value);
+      if (tokenHandle.value != 0) {
+        closeHandle(tokenHandle.value);
+      }
       calloc
         ..free(tokenHandle)
         ..free(elevation)
         ..free(returnLength);
     }
+  }
+
+  // ===========================================================================
+  // POSIX (Linux/macOS) Implementation
+  // ===========================================================================
+
+  static bool _isPosixRoot() {
+    final lib = DynamicLibrary.open(
+      Platform.isLinux ? 'libc.so.6' : 'libSystem.dylib',
+    );
+
+    // geteuid() returns effective user ID
+    final geteuid = lib.lookupFunction<
+        Uint32 Function(),
+        int Function()>('geteuid');
+
+    return geteuid() == 0;
   }
 }

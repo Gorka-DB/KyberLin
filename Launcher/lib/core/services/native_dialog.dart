@@ -1,35 +1,52 @@
-import 'package:win32/win32.dart';
+import 'dart:io';
+
+/// Cross-platform native dialogs for critical errors before Flutter is initialized.
+/// 
+/// On Windows, uses PowerShell MessageBox.
+/// On Linux, falls back to stderr output (zenity could be added if available).
+/// On macOS, falls back to stderr output.
 
 void showWebViewDialog() {
-  final titlePtr = TEXT('WebView2 Error');
-  final messagePtr = TEXT(
-    'WebView2 is required to run this application. Please install it from https://go.microsoft.com/fwlink/?linkid=2135547',
-  );
+  const title = 'WebView Error';
+  // Use runtime check instead of const for platform-specific message
+  final message = Platform.isWindows
+      ? 'WebView2 is required to run this application. Please install it from https://go.microsoft.com/fwlink/?linkid=2135547'
+      : 'WebView is not available. Please ensure WebKitGTK is installed.';
 
-  MessageBox(
-    NULL,
-    messagePtr,
-    titlePtr,
-    MESSAGEBOX_STYLE.MB_ICONERROR | MESSAGEBOX_STYLE.MB_OK,
-  );
-
-  free(titlePtr);
-  free(messagePtr);
+  if (Platform.isWindows) {
+    _showWindowsMessageBox(title, message);
+  } else {
+    _showStderrMessage(title, message);
+  }
 }
 
 void showRustLibMissingDialog() {
-  final titlePtr = TEXT('Native Library Missing');
-  final messagePtr = TEXT(
-    'The required native library is missing. This can be caused by antivirus software removing the file. Please exclude the application from your antivirus and reinstall.',
-  );
+  const title = 'Native Library Missing';
+  const message =
+      'The required native library is missing. This can be caused by antivirus software removing the file. Please exclude the application from your antivirus and reinstall.';
 
-  MessageBox(
-    NULL,
-    messagePtr,
-    titlePtr,
-    MESSAGEBOX_STYLE.MB_ICONERROR | MESSAGEBOX_STYLE.MB_OK,
-  );
+  if (Platform.isWindows) {
+    _showWindowsMessageBox(title, message);
+  } else {
+    _showStderrMessage(title, message);
+  }
+}
 
-  free(titlePtr);
-  free(messagePtr);
+void _showStderrMessage(String title, String message) {
+  stderr.writeln('[$title] $message');
+}
+
+// Windows-specific implementation using PowerShell
+void _showWindowsMessageBox(String title, String message) {
+  if (!Platform.isWindows) return;
+
+  try {
+    Process.runSync('powershell', [
+      '-Command',
+      '[System.Windows.Forms.MessageBox]::Show("$message", "$title", "OK", "Error")',
+    ]);
+  } catch (_) {
+    // Fallback to stderr if PowerShell fails
+    _showStderrMessage(title, message);
+  }
 }

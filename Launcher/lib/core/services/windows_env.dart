@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 
-final kernel32 = DynamicLibrary.open('kernel32.dll');
-
+/// Cross-platform environment variable management.
+/// 
+/// Libraries are lazily loaded to prevent crashes when running on
+/// different platforms.
 class ProcessEnv {
   ProcessEnv._();
 
@@ -33,16 +35,29 @@ class ProcessEnv {
   }
 }
 
+// =============================================================================
+// Windows Environment
+// =============================================================================
+
+DynamicLibrary? _kernel32;
+DynamicLibrary get _getKernel32 {
+  _kernel32 ??= DynamicLibrary.open('kernel32.dll');
+  return _kernel32!;
+}
+
+typedef _SetEnvNativeWin = Int32 Function(Pointer, Pointer);
+typedef _SetEnvDartWin = int Function(Pointer, Pointer);
+
 class WindowsEnv {
   WindowsEnv._();
 
-  static final int Function(Pointer name, Pointer value) _setEnv = kernel32
-      .lookupFunction<
-        Int32 Function(Pointer, Pointer),
-        int Function(Pointer, Pointer)
-      >(
-        'SetEnvironmentVariableW',
-      );
+  static int Function(Pointer, Pointer)? _setEnvFn;
+  static int Function(Pointer, Pointer) get _setEnv {
+    _setEnvFn ??= _getKernel32.lookupFunction<_SetEnvNativeWin, _SetEnvDartWin>(
+      'SetEnvironmentVariableW',
+    );
+    return _setEnvFn!;
+  }
 
   static void set(String name, String value) {
     final namePtr = name.toNativeUtf16();
@@ -71,27 +86,39 @@ class WindowsEnv {
   }
 }
 
-final libc = DynamicLibrary.open('libc.so.6');
+// =============================================================================
+// Linux Environment
+// =============================================================================
+
+DynamicLibrary? _libc;
+DynamicLibrary get _getLibc {
+  _libc ??= DynamicLibrary.open('libc.so.6');
+  return _libc!;
+}
+
+typedef _SetEnvNativePosix = Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Int32);
+typedef _SetEnvDartPosix = int Function(Pointer<Utf8>, Pointer<Utf8>, int);
+typedef _UnsetEnvNativePosix = Int32 Function(Pointer<Utf8>);
+typedef _UnsetEnvDartPosix = int Function(Pointer<Utf8>);
 
 class LinuxEnv {
   LinuxEnv._();
 
-  static final int Function(
-    Pointer<Utf8> name,
-    Pointer<Utf8> value,
-    int overwrite,
-  )
-  _setEnv = libc
-      .lookupFunction<
-        Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Int32),
-        int Function(Pointer<Utf8>, Pointer<Utf8>, int)
-      >('setenv');
+  static int Function(Pointer<Utf8>, Pointer<Utf8>, int)? _setEnvFn;
+  static int Function(Pointer<Utf8>, Pointer<Utf8>, int) get _setEnv {
+    _setEnvFn ??= _getLibc.lookupFunction<_SetEnvNativePosix, _SetEnvDartPosix>(
+      'setenv',
+    );
+    return _setEnvFn!;
+  }
 
-  static final int Function(Pointer<Utf8> name) _unsetEnv = libc
-      .lookupFunction<
-        Int32 Function(Pointer<Utf8>),
-        int Function(Pointer<Utf8>)
-      >('unsetenv');
+  static int Function(Pointer<Utf8>)? _unsetEnvFn;
+  static int Function(Pointer<Utf8>) get _unsetEnv {
+    _unsetEnvFn ??= _getLibc.lookupFunction<_UnsetEnvNativePosix, _UnsetEnvDartPosix>(
+      'unsetenv',
+    );
+    return _unsetEnvFn!;
+  }
 
   static void set(String name, String value, {bool overwrite = true}) {
     final namePtr = name.toNativeUtf8();
@@ -121,27 +148,34 @@ class LinuxEnv {
   }
 }
 
-final libSystem = DynamicLibrary.open('libSystem.dylib');
+// =============================================================================
+// macOS Environment
+// =============================================================================
+
+DynamicLibrary? _libSystem;
+DynamicLibrary get _getLibSystem {
+  _libSystem ??= DynamicLibrary.open('libSystem.dylib');
+  return _libSystem!;
+}
 
 class MacOSEnv {
   MacOSEnv._();
 
-  static final int Function(
-    Pointer<Utf8> name,
-    Pointer<Utf8> value,
-    int overwrite,
-  )
-  _setEnv = libSystem
-      .lookupFunction<
-        Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Int32),
-        int Function(Pointer<Utf8>, Pointer<Utf8>, int)
-      >('setenv');
+  static int Function(Pointer<Utf8>, Pointer<Utf8>, int)? _setEnvFn;
+  static int Function(Pointer<Utf8>, Pointer<Utf8>, int) get _setEnv {
+    _setEnvFn ??= _getLibSystem.lookupFunction<_SetEnvNativePosix, _SetEnvDartPosix>(
+      'setenv',
+    );
+    return _setEnvFn!;
+  }
 
-  static final int Function(Pointer<Utf8> name) _unsetEnv = libSystem
-      .lookupFunction<
-        Int32 Function(Pointer<Utf8>),
-        int Function(Pointer<Utf8>)
-      >('unsetenv');
+  static int Function(Pointer<Utf8>)? _unsetEnvFn;
+  static int Function(Pointer<Utf8>) get _unsetEnv {
+    _unsetEnvFn ??= _getLibSystem.lookupFunction<_UnsetEnvNativePosix, _UnsetEnvDartPosix>(
+      'unsetenv',
+    );
+    return _unsetEnvFn!;
+  }
 
   static void set(String name, String value, {bool overwrite = true}) {
     final namePtr = name.toNativeUtf8();

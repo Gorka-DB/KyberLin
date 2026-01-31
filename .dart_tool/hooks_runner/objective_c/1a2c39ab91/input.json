@@ -1,0 +1,26 @@
+{
+  "assets": {},
+  "config": {
+    "build_asset_types": [
+      "code_assets/code"
+    ],
+    "extensions": {
+      "code_assets": {
+        "c_compiler": {
+          "ar": "/usr/bin/ar",
+          "cc": "/usr/bin/clang",
+          "ld": "/usr/bin/ld"
+        },
+        "link_mode_preference": "dynamic",
+        "target_architecture": "x64",
+        "target_os": "linux"
+      }
+    },
+    "linking_enabled": true
+  },
+  "out_dir_shared": "/home/gorka/Documents/Kyber/.dart_tool/hooks_runner/shared/objective_c/build/",
+  "out_file": "/home/gorka/Documents/Kyber/.dart_tool/hooks_runner/objective_c/1a2c39ab91/output.json",
+  "package_name": "objective_c",
+  "package_root": "/home/gorka/.pub-cache/hosted/pub.dev/objective_c-9.2.5/",
+  "user_defines": {}
+}
